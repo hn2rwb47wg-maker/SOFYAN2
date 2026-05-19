@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الاختبار التفاعلي الذكي - مقرر قضايا مجتمعية معاصرة</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            margin: 0;
+            padding: 20px;
+            color: #2c3e50;
+        }
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        h1 {
+            text-align: center;
+            color: #1a5276;
+            margin-bottom: 5px;
+            font-size: 24pt;
+        }
+        h3 {
+            text-align: center;
+            color: #566573;
+            margin-bottom: 30px;
+            font-weight: normal;
+            font-size: 14pt;
+        }
+        .score-board {
+            position: sticky;
+            top: 10px;
+            z-index: 1000;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #e8f8f5;
+            border: 1px solid #a3e4d7;
+            border-radius: 8px;
+            color: #117a65;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #d5dbdb;
+        }
+        .tab-btn {
+            padding: 12px 25px;
+            background: #e5e8e8;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            color: #5d6d7e;
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+            margin-left: 5px;
+            transition: all 0.3s;
+        }
+        .tab-btn.active {
+            background: #1a5276;
+            color: white;
+        }
+        .quiz-section {
+            display: none;
+        }
+        .quiz-section.active {
+            display: block;
+        }
+        .question-card {
+            background: #fdfefe;
+            border: 1px solid #e5e7e9;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: box-shadow 0.2s;
+        }
+        .question-card:hover {
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .question-text {
+            font-size: 13pt;
+            line-height: 1.8;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        .btn-group {
+            display: flex;
+            gap: 15px;
+        }
+        .choice-btn {
+            padding: 10px 25px;
+            border: 2px solid #bdc3c7;
+            background: #fff;
+            border-radius: 6px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: bold;
+            color: #4d5656;
+        }
+        .choice-btn:hover:not(:disabled) {
+            background: #ebf5fb;
+            border-color: #2980b9;
+        }
+        .choice-btn.correct {
+            background-color: #2ecc71 !important;
+            color: white !important;
+            border-color: #27ae60 !important;
+        }
+        .choice-btn.wrong {
+            background-color: #e74c3c !important;
+            color: white !important;
+            border-color: #c0392b !important;
+        }
+        .choice-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+        .feedback {
+            margin-top: 12px;
+            font-weight: bold;
+            font-size: 15px;
+            display: none;
+        }
+        .feedback.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>مقرر قضايا مجتمعية معاصرة</h1>
+    <h3>كلية الهندسة - اختبار تفاعلي (تظهر النتيجة فور اختيارك للإجابة مباشرة)</h3>
+    
+    <div class="score-board">
+        النتيجة الإجمالية الحالية: <span id="score">0</span> من <span id="total">100</span>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('exam-2025', this)">امتحان عام 2025 (50 سؤال)</button>
+        <button class="tab-btn" onclick="switchTab('exam-2023', this)">امتحان عام 2023 (50 سؤال)</button>
+    </div>
+
+    <!-- Exam 2025 Section -->
+    <div id="exam-2025" class="quiz-section active">
+        <div id="container-2025"></div>
+    </div>
+
+    <!-- Exam 2023 Section -->
+    <div id="exam-2023" class="quiz-section">
+        <div id="container-2023"></div>
+    </div>
+</div>
+
+<script>
+    const data2025 = [{"id": 1, "text": "لا يجوز التمييز بين البشر بسبب الجنس أو اللون أو الدين أو اللغة", "answer": true}, {"id": 2, "text": "تنص اتفاقية القضاء على أشكال التمييز ضد المرأة على عدم التمييز على أساس الجنس", "answer": true}, {"id": 3, "text": "هناك فجوة غذائية تجعل مصر تستورد ٨٠% من احتياجاتها الغذائية", "answer": true}, {"id": 4, "text": "مصر تعتبر واحدة من أكبر ٣ دول استيراداً للقمح", "answer": true}, {"id": 5, "text": "مصر أكبر دولة أفريقيا من حيث عدد السكان", "answer": false}, {"id": 6, "text": "المشكلة السكانية في مصر أصبحت مشكلة أمن قومي", "answer": true}, {"id": 7, "text": "ظاهرة أطفال الشوارع وتزايدها لا علاقة لها بالنمو السكاني", "answer": false}, {"id": 8, "text": "المناطق الريفية أقل إنجاباً من المناطق الحضرية في مصر", "answer": false}, {"id": 9, "text": "للشباب دور هام في مواجهة مشكلة التزايد السكاني خاصة أنهم آباء وأمهات الغد", "answer": true}, {"id": 10, "text": "الدساتير المصرية تجاهلت المشكلة السكانية وخطورتها", "answer": false}, {"id": 11, "text": "البطالة وخاصة بطالة الشباب لا تعتبر من مظاهر ونتائج الزيادة السكانية", "answer": false}, {"id": 12, "text": "تحدث حوالي ٩٩% من وفيات الأمهات في الدول النامية نتيجة حالات الحمل المبكر أو الحمل المتأخر", "answer": true}, {"id": 13, "text": "الصحة الإنجابية لا تسمح للزوجين بحرية اختيار توقيت الحمل", "answer": false}, {"id": 14, "text": "حقوق الإنسان هي حقوق عالمية", "answer": true}, {"id": 15, "text": "يجب القضاء على التمييز العنصري بكافة أشكاله وتعزيز التفاهم بين جميع الأجناس", "answer": true}, {"id": 16, "text": "لا يلزم مكافحة الفساد عند إبرام العقود", "answer": false}, {"id": 17, "text": "حق الإنسان في الحياة هو من الحقوق الاقتصادية والاجتماعية والثقافية", "answer": false}, {"id": 18, "text": "لكل إنسان حرية في التعبير عن آرائه وأفكاره بشرط عدم المساس بالنظام العام والآداب وحقوق الغير", "answer": true}, {"id": 19, "text": "يجبر القانون نزع الملكية الخاصة للمنفعة العامة إذا اقتضت ذلك المصلحة العامة", "answer": true}, {"id": 20, "text": "يجوز فصل العمال تعسفياً", "answer": false}, {"id": 21, "text": "الكسب غير المشروع هو صورة من صور الفساد المالي", "answer": true}, {"id": 22, "text": "يحرص المشرع على حرمان المفسدين من جني ثمار فسادهم", "answer": true}, {"id": 23, "text": "الشخصية المصرية منقسمة بالأديان وتعيش في حروب طائفية", "answer": false}, {"id": 24, "text": "من أهداف التربية الإعلامية عدم الاهتمام بتحديد السياق الاجتماعي والثقافي للمضمون الإعلامي", "answer": false}, {"id": 25, "text": "حصة مصر من مياه النيل سنوياً ١٠٠ مليار متر مكعب", "answer": false}, {"id": 26, "text": "تعرف جريمة السب بأنها خدش شرف شخص عمداً وإسناد واقعة محددة إليه", "answer": false}, {"id": 27, "text": "من آثار حروب الجيل الرابع إحجام المواطنين عن المشاركة السياسية وزيادة عدم الانتماء", "answer": true}, {"id": 28, "text": "تسعى الدعاية المغرضة إلى الإعلان عن مصادرها والجهات الكامنة خلفها", "answer": false}, {"id": 29, "text": "قد تضيف الشائعات معلومة كاذبة على خبر صحيح", "answer": true}, {"id": 30, "text": "للجمعيات الأهلية والقطاع الخاص دور في الاستراتيجيات السكانية وتنفيذها", "answer": true}, {"id": 31, "text": "لم تنص الاتفاقية الدولية لمكافحة الفساد على ضرورة مكافحة الثراء غير المشروع", "answer": false}, {"id": 32, "text": "يستبدل الفساد الإداري الكفاءة بالمحسوبية", "answer": true}, {"id": 33, "text": "يجب حماية المبلغين عن وقائع الفساد", "answer": true}, {"id": 34, "text": "لا يجوز التحفظ والحجز على العائدات الإجرامية للفساد", "answer": false}, {"id": 35, "text": "يتطلب التعويض عن أضرار الفساد وضع قواعد قانونية ملائمة", "answer": true}, {"id": 36, "text": "يجوز مصادرة الموجودات المتحصلة من أفعال الفساد", "answer": true}, {"id": 37, "text": "يؤدي الفساد إلى بطلان العقود المشوبة بلى (به)", "answer": true}, {"id": 38, "text": "يجب الأخذ بنظام المصادرة العينية الموجودات وعائدات الفساد", "answer": true}, {"id": 39, "text": "تتمتع المعلومات الشخصية التي تنشر على وسائل الإعلام الرقمي بالحماية اللازمة", "answer": false}, {"id": 40, "text": "يساهم بيان سماحة الأديان في إضاعتها وفي كراهية التدين وانتشار العنف والإرهاب", "answer": false}, {"id": 41, "text": "الأنبياء والرسل مثل عليا في الآداب العامة ولا يصدق في حقهم ما يخالفها من مرويات", "answer": true}, {"id": 42, "text": "يهدف الحوار إلى نتيجة محايدة تظهرها الحجج المتبادلة", "answer": true}, {"id": 43, "text": "يفيد الحوار في تنمية الفكر والتخلص من الأفكار المغلوطة", "answer": true}, {"id": 44, "text": "يترتر على سماحة الأديان في المعاملات اختصاصها بأهل الملة فلا تسامح بين مختلفي الأديان", "answer": false}, {"id": 45, "text": "الاستفادة من الثقافات والتبادل الحضاري في الحوار من سماحة الأديان ودليل على عظمتها وواقعيتها", "answer": true}, {"id": 46, "text": "يعد الحق في التعليم من الحقوق الأساسية للإنسان", "answer": true}, {"id": 47, "text": "يعتبر الفساد ظاهرة عالمية تتضخم وتتشعب لتهدد استقرار المجتمعات وأمنها", "answer": true}, {"id": 48, "text": "من وسائل الإعلام التقليدي الصحافة الورقية", "answer": true}, {"id": 49, "text": "يتأثر عمل المؤسسات الإعلامية التقليدية بخصائص الإعلام الرقمي", "answer": true}, {"id": 50, "text": "الثقة في مؤسسات الدولة السياسية والاقتصادية واجب وطني", "answer": true}];
+    const data2023 = [{"id": 1, "text": "تؤدي زيادة السكان في ظل ثبات موارد مصر المائية إلى زيادة حدة مشكلة الفقر المائي في مصر", "answer": true}, {"id": 2, "text": "تعتمد الهبة الديمجرافية على أمرين منهما الاستفادة من عدد الأطفال المرتفع حالياً، لينضموا إلى قوة العمل مستقبلاً", "answer": false}, {"id": 3, "text": "يقاس سوء التغذية بمؤشرات، مثل الطول بالنسبة للعمر", "answer": true}, {"id": 4, "text": "لا ينبغي أن نكون أسرى لفكر التاريخ وأحداثه فهذه حقبة زمنية قد مضت في تاريخ مصر، ولكن ينبغي علينا أن نتطلع للمستقبل ونلحق بركب الحضارة الغربية، حتى لا تضيع الفرصة من بين أيدينا", "answer": false}, {"id": 5, "text": "إن مسايرة العالم في تطوراته تقتضي منا أن ننحي التاريخ والهوية المصرية جانباً، حتى نلحق بالتطورات في النظام العالمي الجديد وفق معايير النموذج الغربي والأمريكي", "answer": false}, {"id": 6, "text": "الشعور بالانتماء الوطني يتجسد في وجدان الفرد، ويمنحه القيم والقدرات المعنوية للوجود، ويعزز في الفرد معنى كبرياء الذات ويقظة الضمير على المصالح العليا للوطن", "answer": true}, {"id": 7, "text": "المواطنة تعني ببساطة ميثاق العضوية التي يتمتع بها الأفراد في المجتمع، بما ييسر ضبط العلاقة بين الحقوق والواجبات الحريات والمسئوليات، حقوق المواطن واستحقاقات الوطن", "answer": true}, {"id": 8, "text": "إن الوحدة الوطنية تعد من المعالم المميزة للثقافة العامة والوعي الجمعي في شخصية مصر، وذلك بما يعبر عن معنى ثقافة الانتماء لمصر تعزيزاً لمفهوم الأمن والسلام الاجتماعي", "answer": true}, {"id": 9, "text": "أن صوت مصر في العالم هو نبض الحضارة ورسالة من أجل السلام، وحينما تنادي مصر فإن لديها ما يمكن أن تقدمه للعالم والإنسانية", "answer": true}, {"id": 10, "text": "التربية من أجل المواطنة العالمية تعد بمثابة أحد المداخل لتنمية وعي الفرد بمسئولياته تجاه عالم الحضارة والإنسانية والمجتمع العالمي", "answer": true}, {"id": 11, "text": "يقصد بالفساد الإداري إساءة استخدام السلطة المرتبطة بمنصب معين", "answer": true}, {"id": 12, "text": "يعد إساءة استخدام السلطة العامة لدى نخبة سياسية لتقديم دعم مالي لبعض الأحزاب أو الأفراد بالمخالفة للقانون من صور الفساد المالي", "answer": false}, {"id": 13, "text": "يعد الفساد السياسي من أنواع الفساد", "answer": true}, {"id": 14, "text": "تعد المحسوبية والمحاباة والواسطة من صور الفساد السياسي", "answer": false}, {"id": 15, "text": "يعد الجهاز المركزي للمحاسبات من الأجهزة الرقابية الخاصة بمكافحة الفساد في مصر", "answer": true}, {"id": 16, "text": "تتطلب مكافحة الفساد اتخاذ تدابير وقائية", "answer": true}, {"id": 17, "text": "وردت الإجراءات والتدابير الوقائية لمكافحة الفساد على سبيل الحصر", "answer": false}, {"id": 18, "text": "منع غسل الأموال الملوثة بالفساد يعد من التدابير الوقائية لمكافحة الفساد", "answer": true}, {"id": 19, "text": "تتخذ مصر المعرفة والابتكار والبحث العلمي ركائز أساسية لتنمية الشباب", "answer": true}, {"id": 20, "text": "من أهداف التنمية المستدامة للشباب العدالة والاندماج الاجتماعي والمشاركة", "answer": true}, {"id": 21, "text": "لم تتخذ مصر المعرفة والابتكار والبحث العلمي ركائز أساسية للتنمية", "answer": false}, {"id": 22, "text": "مشكلات الشباب يمكن أن تنقسم إلى ثلاثة أنواع", "answer": true}, {"id": 23, "text": "مرحلة الشباب تتميز بالعديد من الخصائص النفسية، والبيولوجية والاجتماعية والثقافية", "answer": true}, {"id": 24, "text": "الهرم السكاني في كثير من المجتمعات النامية والمتقدمة يميل لصالح الشباب", "answer": false}, {"id": 25, "text": "يرى 'كولنز Colse' أن الشباب لا يواجه الكثير من صور الحراك حتى يصبح مواطناً مندمجاً", "answer": false}, {"id": 26, "text": "يغلب على الشباب استقرار المرحلة المزاجية", "answer": false}, {"id": 27, "text": "تسعى رؤية مصر ٢٠٣٠ الاهتمام بدعم ثقافة الابتكار والإبداع في المجتمع", "answer": true}, {"id": 28, "text": "السيناريو العلاجي في معالجة الأمية يتعامل مع مرض الأمية على أنه داء يحتاج إلى دواء", "answer": true}, {"id": 29, "text": "ينظر للأمية على أنها الجهل بالقراءة والكتابة والحساب فقط", "answer": false}, {"id": 30, "text": "من متطلبات السيناريو الوقائي في معالجة الأمية سد منابع الأمية في المجتمع", "answer": true}, {"id": 31, "text": "خفض نسبة الأمية بين الكبار من (١٥) سنة فأكثر من مؤشرات نجاح جهود محو الأمية", "answer": true}, {"id": 32, "text": "يختلف تعليم الكبار عن تعليم الصغار في أنه يتم في مؤسسات غير رسمية بعكس الثاني", "answer": false}, {"id": 33, "text": "يتسم تعليم الكبار بالمرونة", "answer": true}, {"id": 34, "text": "الأمية الوظيفية تعني فقدان قدرة الشخص على فهم المبادئ الخاصة بطبيعة الوظيفة التي يشغلها", "answer": false}, {"id": 35, "text": "تستند مواجهة الأمية على رؤية مصر ٢٠٢٠ / ٢٠٣٠", "answer": true}, {"id": 36, "text": "خلال القرن الماضي تضاعف عدد السكان في مصر بنحو تسعة أضعاف", "answer": true}, {"id": 37, "text": "يعتمد النمو السكاني على تفاعل ثلاثة متغيرات هي المواليد والوفيات والهجرة الخارجية", "answer": true}, {"id": 38, "text": "يتضمن اختلال التركيب العمري للسكان ارتفاع نسبة الأطفال بالإضافة إلى ارتفاع نسبة الأمية", "answer": false}, {"id": 39, "text": "يقتضي علاج مشكلة الزيادة السكانية وتداعياتها أن تتعاون الحكومة مع الجمعيات الأهلية والقطاع الخاص من أجل أن يصل معدل النمو الاقتصادي إلى خمسة أمثال معدل النمو السكاني على الأقل", "answer": false}, {"id": 40, "text": "ليس هناك حل لمشكلة الزيادة السكانية سوى تفعيل السياسات السكانية ورفع كفاءتها، وتحديد مسئوليات الأجهزة المعنية عن تنفيذها بدقة", "answer": true}, {"id": 41, "text": "حق التعبير عن الرأي يعد حقاً مطلقاً", "answer": false}, {"id": 42, "text": "الحق في العمل يقصد به توفير فرص عمل مناسبة وفقاً لتكافؤ الفرص", "answer": true}, {"id": 43, "text": "تكفل الدولة توفير خدمات التأمين الاجتماعي بما يضمن حياة كريمة لكل مواطن إذا لم يكن قادراً على إعالة نفسه أو أسرته", "answer": true}, {"id": 44, "text": "يعد الحق في التعليم من الحقوق الأساسية للإنسان", "answer": true}, {"id": 45, "text": "التعليم إلزامي حتى نهاية المرحلة الإعدادية", "answer": true}, {"id": 46, "text": "يجوز أن يحصل الأطفال ذوي الاحتياجات الخاصة على تعليم ضمن نظام التعليم العام", "answer": true}, {"id": 47, "text": "تكفل الدولة الحفاظ على مرافق الخدمات الصحية العامة", "answer": true}, {"id": 48, "text": "لا يجوز إلزام أي مواطن بالعمل جبراً إلا بضوابط محددة دستورياً", "answer": true}, {"id": 49, "text": "حق الملكية ليس حقاً مطلقاً", "answer": true}, {"id": 50, "text": "يعد استغلال النفوذ الوظيفي من صور الفساد المالي", "answer": false}];
+
+    let totalScore = 0;
+
+    function switchTab(tabId, btn) {
+        document.querySelectorAll('.quiz-section').forEach(sec => sec.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    function renderQuestions(data, containerId, year) {
+        const container = document.getElementById(containerId);
+        data.forEach(q => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.innerHTML = `
+                <div class="question-text">${q.id}. ${q.text}</div>
+                <div class="btn-group">
+                    <button type="button" class="choice-btn" id="btn-${year}-${q.id}-true" onclick="checkUserAnswer('${year}', ${q.id}, true, this)">عبارة صحيحة</button>
+                    <button type="button" class="choice-btn" id="btn-${year}-${q.id}-false" onclick="checkUserAnswer('${year}', ${q.id}, false, this)">عبارة خاطئة</button>
+                </div>
+                <div class="feedback" id="feedback-${year}-${q.id}"></div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    window.checkUserAnswer = function(year, qId, userChoice, clickedBtn) {
+        const dataset = year === '2025' ? data2025 : data2023;
+        const question = dataset.find(q => q.id === qId);
+        
+        const btnTrue = document.getElementById(`btn-${year}-${qId}-true`);
+        const btnFalse = document.getElementById(`btn-${year}-${qId}-false`);
+        const feedbackDiv = document.getElementById(`feedback-${year}-${qId}`);
+
+        // Disable both buttons so user can't change their mind
+        btnTrue.disabled = true;
+        btnFalse.disabled = true;
+
+        if (userChoice === question.answer) {
+            clickedBtn.classList.add('correct');
+            feedbackDiv.innerText = "إجابة صحيحة، أحسنت! ✔";
+            feedbackDiv.style.color = "#27ae60";
+            totalScore++;
+            document.getElementById('score').innerText = totalScore;
+        } else {
+            clickedBtn.classList.add('wrong');
+            feedbackDiv.innerText = `إجابة خاطئة ❌. العبارة في الأصل: ${question.answer ? 'صحيحة' : 'خاطئة'}.`;
+            feedbackDiv.style.color = "#c0392b";
+            
+            // Highlight the correct alternative
+            if (question.answer === true) {
+                btnTrue.classList.add('correct');
+            } else {
+                btnFalse.classList.add('correct');
+            }
+        }
+        feedbackDiv.classList.add('show');
+    }
+
+    // Initial load
+    renderQuestions(data2025, 'container-2025', '2025');
+    renderQuestions(data2023, 'container-2023', '2023');
+</script>
+
+</body>
+</html>
